@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadoras Pro - Delivery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ifood-red: #ea1d2c;
+            --keeta-green: #11CC9A;
+            --99food-yellow: #f7b500;
+            --success: #10b981;
+            --success-bg: #d1fae5;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --sidebar-width: 240px;
+            --primary-color: var(--ifood-red);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #1e293b;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100%;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .sidebar h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.6; margin-bottom: 30px; }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            padding: 15px;
+            text-align: left;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .nav-btn.active { background: var(--primary-color); color: white; }
+
+        /* MAIN CONTENT */
+        .main-content { flex: 1; margin-left: var(--sidebar-width); display: flex; flex-direction: column; }
+
+        .hero { background: var(--primary-color); color: white; padding: 40px; transition: background 0.3s; }
+        .hero h1 { margin: 0; font-size: 2rem; font-weight: 800; }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            align-items: stretch;
+        }
+
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eef2f6;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header { border-left: 4px solid var(--primary-color); padding-left: 15px; margin-bottom: 1.5rem; }
+        h2.card-title { margin: 0; font-size: 1rem; font-weight: 800; text-transform: uppercase; }
+
+        /* ESTILO DOS TÍTULOS DA FICHA TÉCNICA (FORA) */
+        .ficha-labels {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr 40px;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding: 0 5px;
+        }
+
+        .ficha-labels span {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        /* LINHA DE INGREDIENTES */
+        .ingrediente-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr 40px;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #fff; }
+        
+        .btn-del {
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            color: #94a3b8; cursor: pointer; border: none; background: #f1f5f9;
+            border-radius: 50%; font-size: 18px; transition: 0.2s;
+        }
+
+        .btn-del:hover { background: var(--danger-bg); color: var(--danger); }
+
+        .btn-add {
+            background: #333; color: white; border: none; padding: 12px;
+            border-radius: 12px; cursor: pointer; font-weight: bold;
+            width: 100%; margin-top: 10px;
+        }
+
+        /* RESULTADOS */
+        .results-container {
+            margin-top: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 15px;
+            border: 1px solid #eef2f6;
+        }
+
+        .stat-card { text-align: center; }
+        .stat-label { font-size: 0.55rem; color: #64748b; font-weight: 700; text-transform: uppercase; display: block; }
+        .stat-value { font-size: 1rem; font-weight: 800; display: block; }
+        
+        .price-focus { grid-column: span 2; background: #fff; border: 2px dashed #eee; padding: 10px; border-radius: 12px; margin-bottom: 5px; }
+        .text-verde { color: var(--success) !important; }
+        .text-vermelho { color: var(--danger) !important; }
+
+        @media (max-width: 850px) {
+            .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; overflow-x: auto; padding: 10px; }
+            .sidebar h2 { display: none; }
+            .nav-btn { margin-bottom: 0; margin-right: 8px; white-space: nowrap; padding: 10px 15px; }
+            .main-content { margin-left: 0; }
+            .dashboard-container { grid-template-columns: 1fr; padding: 15px; }
+        }
+
+        @media (max-width: 600px) {
+            .ficha-labels { display: none; } /* Esconde labels no mobile para não amontoar */
+            .ingrediente-row { grid-template-columns: 1fr 1fr 1fr 40px; }
+            .ing-nome { grid-column: span 4; background: #f1f5f9; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <h2>Atalhos</h2>
+        <button class="nav-btn active" onclick="switchApp('iFood')">iFood</button>
+        <button class="nav-btn" onclick="switchApp('Keeta')">Keeta</button>
+        <button class="nav-btn" onclick="switchApp('99Food')">99Food</button>
+    </nav>
+
+    <main class="main-content">
+        <header class="hero">
+            <h1 id="heroTitle">Calculadoras - iFood</h1>
+        </header>
+
+        <div class="dashboard-container">
+            
+            <div class="card">
+                <div class="header">
+                    <h2 class="card-title">Ficha Técnica</h2>
+                    <p class="subtitle">Custo real da receita</p>
+                </div>
+
+                <div class="ficha-labels">
+                    <span>Item</span>
+                    <span>Gramas</span>
+                    <span>Preço</span>
+                    <span>Usado</span>
+                    <span></span>
+                </div>
+
+                <div id="listaIngredientes">
+                    </div>
+                
+                <button class="btn-add" onclick="addIngrediente()">+ adicionar item</button>
+
+                <div class="results-container" style="background: #1e293b; border:none; margin-top:20px;">
+                    <div class="stat-card" style="grid-column: span 2;">
+                        <span class="stat-label" style="color: #94a3b8;">Custo da Receita</span>
+                        <span id="resCustoFicha" style="font-size: 1.4rem; color: #fff;">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="header">
+                    <h2 class="card-title" id="titlePreco">Precificação para - iFood</h2>
+                    <p class="subtitle">Planeje seu lucro</p>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div style="grid-column: span 2;">
+                        <label>Custo do Produto (R$)</label>
+                        <input type="number" id="custoP" inputmode="decimal" oninput="precificar()">
+                    </div>
+                    <div>
+                        <label>Margem Desejada (%)</label>
+                        <input type="number" id="margemP" inputmode="decimal" oninput="precificar()">
+                    </div>
+                    <div>
+                        <label>Taxa App (%)</label>
+                        <input type="number" id="taxaAppP" inputmode="decimal" value="27" oninput="precificar()">
+                    </div>
+                </div>
+                <div class="results-container">
+                    <div class="stat-card price-focus">
+                        <span class="stat-label">Preço Sugerido</span>
+                        <span id="resPrecoSugerido" class="stat-value text-vermelho" style="font-size: 1.5rem;">R$ 0,00</span>
+                    </div>
+                    <div class="stat-card"><span class="stat-label">Sobra (R$)</span><span id="resLucroP" class="stat-value text-verde">R$ 0,00</span></div>
+                    <div class="stat-card"><span class="stat-label">Taxa (R$)</span><span id="resTaxasP" class="stat-value text-vermelho">R$ 0,00</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="header">
+                    <h2 class="card-title" id="titleAnalyse">Análise de Venda - iFood</h2>
+                    <p class="subtitle">Verifique seu lucro</p>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div><label>Custo (R$)</label><input type="number" id="custoA" inputmode="decimal" oninput="analisar()"></div>
+                    <div><label>Venda (R$)</label><input type="number" id="vendaA" inputmode="decimal" oninput="analisar()"></div>
+                    <div><label>Taxas (R$)</label><input type="number" id="taxasA" inputmode="decimal" oninput="analisar()"></div>
+                    <div><label>Recebido (R$)</label><input type="number" id="recebidoA" inputmode="decimal" oninput="analisar()"></div>
+                </div>
+                <div class="results-container">
+                    <div class="stat-card"><span class="stat-label">Lucro Líquido</span><span id="resLucroA" class="stat-value">R$ 0,00</span></div>
+                    <div class="stat-card"><span class="stat-label">Margem Líquida</span><span id="resMargemA" class="stat-value">0%</span></div>
+                    <div class="stat-card"><span class="stat-label">CMV (%)</span><span id="resCMVA" class="stat-value">0%</span></div>
+                    <div class="stat-card"><span class="stat-label">Taxas (%)</span><span id="resTaxasA" class="stat-value text-vermelho">0%</span></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+<script>
+    function switchApp(app) {
+        const config = {
+            'iFood': { color: '#ea1d2c', taxa: 27 },
+            'Keeta': { color: '#11CC9A', taxa: 20 },
+            '99Food': { color: '#f7b500', taxa: 25 }
+        };
+        const theme = config[app];
+        document.documentElement.style.setProperty('--primary-color', theme.color);
+        document.getElementById('heroTitle').innerText = `Calculadoras - ${app}`;
+        document.getElementById('titlePreco').innerText = `Precificação para - ${app}`;
+        document.getElementById('titleAnalyse').innerText = `Análise de Venda - ${app}`;
+        document.getElementById('taxaAppP').value = theme.taxa;
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.innerText === app) btn.classList.add('active');
+        });
+        precificar();
+    }
+
+    function addIngrediente() {
+        const div = document.createElement('div');
+        div.className = 'ingrediente-row';
+        div.innerHTML = `
+            <input type="text" placeholder="Ex: Carne" class="ing-nome">
+            <input type="number" placeholder="1000" class="itotal" oninput="calcFicha()" inputmode="decimal">
+            <input type="number" placeholder="50.00" class="ipreco" oninput="calcFicha()" inputmode="decimal">
+            <input type="number" placeholder="150" class="iuso" oninput="calcFicha()" inputmode="decimal">
+            <button class="btn-del" onclick="this.parentElement.remove(); calcFicha();">×</button>
+        `;
+        document.getElementById('listaIngredientes').appendChild(div);
+    }
+
+    function calcFicha() {
+        let total = 0;
+        document.querySelectorAll('.ingrediente-row').forEach(row => {
+            const it = parseFloat(row.querySelector('.itotal').value) || 0;
+            const ip = parseFloat(row.querySelector('.ipreco').value) || 0;
+            const iu = parseFloat(row.querySelector('.iuso').value) || 0;
+            if(it > 0) total += (ip/it) * iu;
+        });
+        document.getElementById('resCustoFicha').innerText = `R$ ${total.toFixed(2)}`;
+    }
+
+    function precificar() {
+        const custo = parseFloat(document.getElementById('custoP').value) || 0;
+        const margem = parseFloat(document.getElementById('margemP').value) || 0;
+        const taxa = parseFloat(document.getElementById('taxaAppP').value) || 0;
+        const divisor = (100 - (margem + taxa)) / 100;
+        if(custo > 0 && divisor > 0) {
+            const preco = custo / divisor;
+            document.getElementById('resPrecoSugerido').innerText = `R$ ${preco.toFixed(2)}`;
+            document.getElementById('resLucroP').innerText = `R$ ${(preco * (margem/100)).toFixed(2)}`;
+            document.getElementById('resTaxasP').innerText = `R$ ${(preco * (taxa/100)).toFixed(2)}`;
+        }
+    }
+
+    function analisar() {
+        const custo = parseFloat(document.getElementById('custoA').value) || 0;
+        const venda = parseFloat(document.getElementById('vendaA').value) || 0;
+        const recebido = parseFloat(document.getElementById('recebidoA').value) || 0;
+        if(venda > 0) {
+            const lucro = recebido - custo;
+            document.getElementById('resLucroA').innerText = `R$ ${lucro.toFixed(2)}`;
+            document.getElementById('resMargemA').innerText = `${((lucro/venda)*100).toFixed(1)}%`;
+            document.getElementById('resCMVA').innerText = `${((custo/venda)*100).toFixed(1)}%`;
+        }
+    }
+
+    addIngrediente();
+</script>
+
+</body>
+</html>
